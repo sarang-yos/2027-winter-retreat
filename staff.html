@@ -6,65 +6,76 @@
 <meta name="robots" content="noindex">
 <title>겨울사경회 출석 체크 (스태프)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
+  /* 포스터 디자인(PASSION): 흰 바탕 · 굵은 검은 글씨 · 주황 해 (참가자 페이지와 같은 색) */
+  :root { --accent:#C2501A; --heart:#EE7F3E; --ink:#141414; --sub:#5C544E; --line:#EAD9CB; --bg:#FFFFFF; --soft:#FFF3E8; --hand:'Black Han Sans','Noto Sans KR',sans-serif; }
+  .bar b, .recent h3, .overlay .t, .sheet header h2, .login h1 { font-style: italic; letter-spacing: -0.01em; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: #0E1319; color: #fff; font-family: 'Noto Sans KR', system-ui, sans-serif; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Noto Sans KR', system-ui, sans-serif; }
   main { max-width: 520px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; }
-  .tabs { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 6px; background: #1B232D; border-radius: 14px; padding: 4px; margin: 16px 16px 0; }
-  .tabs button { border: 0; border-radius: 10px; padding: 9px 0; background: transparent; color: #AEB8C4; font: 500 13px 'Noto Sans KR', sans-serif; cursor: pointer; }
-  .tabs button.on { background: #fff; color: #0E1319; font-weight: 800; }
-  .bar { padding: 12px 20px 6px; display: flex; justify-content: space-between; align-items: flex-end; }
-  .bar small { font-size: 13px; color: #AEB8C4; display: block; }
-  .bar b { font-size: 22px; font-weight: 800; }
+  .tabs { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 6px; border: 2px solid var(--ink); border-radius: 16px; padding: 4px; margin: 16px 16px 0; }
+  .tabs button { border: 0; border-radius: 11px; padding: 9px 0; background: transparent; color: var(--sub); font: 500 14px 'Noto Sans KR', sans-serif; cursor: pointer; }
+  .tabs button.on { background: var(--ink); color: #fff; font-weight: 800; }
+  .bar { padding: 14px 20px 6px; display: flex; justify-content: space-between; align-items: flex-end; }
+  .bar small { font-size: 13px; color: var(--sub); display: block; }
+  .bar b { font-family: var(--hand); font-size: 24px; font-weight: 400; line-height: 1.2; }
+  .bar .cnt b { font-family: 'Noto Sans KR', sans-serif; font-size: 24px; font-weight: 800; color: var(--accent); }
   .bar .cnt { text-align: right; }
-  .sync { margin: 0 20px 10px; font-size: 12px; color: #AEB8C4; display: flex; align-items: center; gap: 6px; }
-  .sync i { width: 8px; height: 8px; border-radius: 4px; background: #3CC9A0; display: inline-block; }
-  .sync.wait i { background: #FFB020; } .sync.off i { background: #FF6B5B; }
-  .warn { margin: 0 16px 8px; background: #3A2A10; color: #FFD58A; border-radius: 10px; padding: 8px 12px; font-size: 13px; }
-  #readerBox { margin: 0 16px; border-radius: 22px; background: #1B232D; overflow: hidden; min-height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+  .sync { margin: 0 20px 10px; font-size: 13px; color: var(--sub); display: flex; align-items: center; gap: 6px; }
+  .sync i { width: 8px; height: 8px; border-radius: 4px; background: #0E7A50; display: inline-block; }
+  .sync.wait i { background: #E39A12; } .sync.off i { background: #D63B2B; }
+  .warn { margin: 0 16px 8px; background: #FFF1D6; color: #6B3A00; border-radius: 12px; padding: 9px 12px; font-size: 13px; }
+  #readerBox { margin: 0 16px; border: 2px solid var(--ink); border-radius: 24px; background: linear-gradient(160deg, #FFF7EE 0%, #FDE1C8 100%); overflow: hidden; min-height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
   #reader { width: 100%; }
-  .start { border: 0; border-radius: 14px; height: 54px; padding: 0 24px; background: #5B8CFF; color: #fff; font: 700 16px 'Noto Sans KR', sans-serif; cursor: pointer; }
-  .recent { margin: 14px 16px 0; background: #1B232D; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
-  .recent h3 { margin: 0; font-size: 12px; color: #AEB8C4; }
+  .start { border: 2px solid var(--ink); border-radius: 16px; height: 54px; padding: 0 26px; background: var(--accent); color: #fff; font: 700 16px 'Noto Sans KR', sans-serif; cursor: pointer; }
+  .recent { margin: 14px 16px 0; border: 2px solid var(--ink); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
+  .recent h3 { margin: 0; font-family: var(--hand); font-size: 16px; font-weight: 400; }
   .recent div { display: flex; justify-content: space-between; gap: 8px; }
-  .recent span.s { color: #C9D2DC; }
+  .recent span.s { color: var(--sub); }
   .actions { padding: 14px 16px 28px; display: flex; gap: 10px; }
-  .actions button { flex: 1; height: 52px; border-radius: 14px; border: 1.5px solid #4A5563; background: transparent; color: #fff; font: 700 15px 'Noto Sans KR', sans-serif; cursor: pointer; }
+  .actions button { flex: 1; height: 52px; border-radius: 16px; border: 2px solid var(--ink); background: #fff; color: var(--ink); font: 700 15px 'Noto Sans KR', sans-serif; cursor: pointer; }
+  /* 결과 화면: 입구에서 한눈에 보이게 색은 크게 유지 (초록=통과, 노랑=중복, 빨강=불가) */
   .overlay { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 32px 24px; }
-  .overlay .big { font-size: 52px; font-weight: 800; line-height: 1.1; }
-  .overlay .t { font-size: 21px; font-weight: 700; }
-  .overlay .s { font-size: 17px; font-weight: 700; }
-  .overlay .m { font-size: 14px; line-height: 1.6; opacity: .95; }
-  .overlay button { margin-top: 18px; width: 100%; max-width: 420px; height: 56px; border-radius: 14px; border: 0; font: 700 17px 'Noto Sans KR', sans-serif; cursor: pointer; }
-  .ok { background: #0E7A50; color: #fff; } .ok button { background: #fff; color: #0B5C3C; }
-  .dup { background: #F5A524; color: #2A1600; } .dup button { background: #2A1600; color: #fff; }
-  .bad { background: #B42318; color: #fff; } .bad button { background: #fff; color: #7A160E; }
-  .none { background: #4A5563; color: #fff; } .none button { background: #fff; color: #141B24; }
+  .overlay .card { width: 100%; max-width: 420px; background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 28px; padding: 22px 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .overlay .ic { width: 76px; height: 76px; border-radius: 38px; display: flex; align-items: center; justify-content: center; }
+  .overlay .big { font-size: 50px; font-weight: 800; line-height: 1.1; }
+  .overlay .t { font-family: var(--hand); font-size: 25px; font-weight: 400; line-height: 1.3; }
+  .overlay .s { font-size: 17px; font-weight: 700; color: var(--sub); }
+  .overlay .m { font-size: 15px; line-height: 1.6; }
+  .overlay button { margin-top: 10px; width: 100%; max-width: 420px; height: 56px; border-radius: 16px; border: 2px solid var(--ink); font: 700 17px 'Noto Sans KR', sans-serif; cursor: pointer; background: #fff; color: var(--ink); }
+  .ok { background: #0E7A50; } .ok .t { color: #0E7A50; }
+  .dup { background: #F5A524; } .dup .t { color: #8A4B00; }
+  .bad { background: #B42318; } .bad .t { color: #B42318; }
+  .none { background: #5E5650; }
+  .overlay > .t, .overlay > .m { color: #fff; }
   .dots { display: flex; gap: 18px; margin-top: 6px; }
-  .dots div { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; }
-  .dots i { width: 38px; height: 38px; border-radius: 19px; border: 2px dashed rgba(255,255,255,.6); display: flex; align-items: center; justify-content: center; font-style: normal; }
-  .dots i.y { border: 0; background: #fff; color: #0E7A50; font-weight: 800; }
-  .sheet { position: fixed; inset: 0; z-index: 15; background: #F3F5F7; color: #141B24; display: flex; flex-direction: column; max-width: 520px; margin: 0 auto; }
+  .dots div { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px; color: var(--sub); }
+  .dots i { width: 38px; height: 38px; border-radius: 19px; border: 2px dashed var(--line); display: flex; align-items: center; justify-content: center; font-style: normal; }
+  .dots i.y { border: 2px solid var(--ink); background: var(--heart); color: #fff; font-weight: 800; }
+  .sheet { position: fixed; inset: 0; z-index: 15; background: #fff; color: var(--ink); display: flex; flex-direction: column; max-width: 520px; margin: 0 auto; }
   .sheet header { display: flex; align-items: center; gap: 6px; padding: 14px 10px 6px; }
   .sheet header button { width: 44px; height: 44px; border: 0; background: transparent; border-radius: 22px; cursor: pointer; }
-  .sheet header h2 { margin: 0; font-size: 19px; font-weight: 800; flex: 1; }
-  .sheet input { margin: 6px 16px 10px; height: 52px; border: 1.5px solid #1F4FD8; border-radius: 14px; padding: 0 14px; font: 17px 'Noto Sans KR', sans-serif; }
+  .sheet header h2 { margin: 0; font-family: var(--hand); font-size: 23px; font-weight: 400; flex: 1; }
+  .sheet input { margin: 6px 16px 10px; height: 52px; border: 2px solid var(--ink); border-radius: 14px; padding: 0 14px; font: 17px 'Noto Sans KR', sans-serif; }
   .list { padding: 0 16px 24px; display: flex; flex-direction: column; gap: 10px; overflow: auto; }
-  .item { background: #fff; border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .item { border: 2px solid var(--ink); border-radius: 18px; padding: 13px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .item b { font-size: 17px; display: block; }
-  .item span { font-size: 13px; color: #4A5563; }
-  .item button { height: 44px; padding: 0 16px; border-radius: 12px; border: 0; background: #1F4FD8; color: #fff; font: 700 15px 'Noto Sans KR', sans-serif; flex-shrink: 0; cursor: pointer; }
+  .item span { font-size: 14px; color: var(--sub); }
+  .item button { height: 44px; padding: 0 16px; border-radius: 12px; border: 2px solid var(--ink); background: var(--accent); color: #fff; font: 700 15px 'Noto Sans KR', sans-serif; flex-shrink: 0; cursor: pointer; }
   .pill { flex-shrink: 0; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 8px 12px; }
   .pill.g { color: #0B5C3C; background: #E3F5EC; } .pill.w { color: #8A4B00; background: #FFF1D6; }
   .login { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px; gap: 14px; }
-  .login h1 { margin: 0 0 8px; font-size: 24px; }
-  .login label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700; color: #C9D2DC; }
-  .login input { height: 52px; border-radius: 12px; border: 1px solid #4A5563; background: #1B232D; color: #fff; padding: 0 14px; font: 18px 'Noto Sans KR', sans-serif; }
-  .login button { height: 56px; border-radius: 14px; border: 0; background: #5B8CFF; color: #fff; font: 700 17px 'Noto Sans KR', sans-serif; margin-top: 8px; cursor: pointer; }
-  .msg { color: #FFB4A8; font-size: 14px; min-height: 20px; }
-  .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: #fff; color: #141B24; padding: 12px 16px; border-radius: 12px; font-size: 14px; z-index: 30; max-width: 90vw; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+  .login .hero { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; margin-bottom: 6px; }
+  .login .hero img { width: 220px; height: auto; }
+  .login .hero small { font-size: 13px; font-weight: 700; color: var(--sub); }
+  .login h1 { margin: 0; font-family: var(--hand); font-size: 27px; font-weight: 400; }
+  .login label { display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 700; }
+  .login input { height: 52px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); padding: 0 14px; font: 18px 'Noto Sans KR', sans-serif; }
+  .login button { height: 56px; border-radius: 16px; border: 2px solid var(--ink); background: var(--accent); color: #fff; font: 700 17px 'Noto Sans KR', sans-serif; margin-top: 8px; cursor: pointer; }
+  .msg { color: #B42318; font-size: 14px; min-height: 20px; }
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 16px; border-radius: 12px; font-size: 15px; z-index: 30; max-width: 90vw; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
 </style>
 </head>
 <body>
@@ -104,15 +115,15 @@ const DEMO_KEY = 'retreat-demo-db';
 function demoLoad() {
   try { const d = JSON.parse(localStorage.getItem(DEMO_KEY) || 'null'); if (d && d.rows) return d; } catch (e) {}
   return { rows: [
-    { guk: '3국', ddorae: '01또래', name: '김은혜', leader: '박지훈', phone: '01012342847', tier: '1차', amount: 40000, due: '2026-12-14', paid: true, code: 'K7P2X9QM', days: ['', '', '', ''] },
-    { guk: '3국', ddorae: '00또래', name: '박하늘', leader: '박지훈', phone: '01055125512', tier: '1차', amount: 40000, due: '2026-12-14', paid: false, code: 'M3QA8TZD', days: ['', '', '', ''] },
-    { guk: '1국', ddorae: '99또래', name: '이수아', leader: '조민재', phone: '01077207720', tier: '1차', amount: 40000, due: '2026-12-14', paid: true, code: 'B8LD4RYS', days: ['', '', '', ''] },
+    { guk: '3국', ddorae: '01또래', name: '김은혜', leader: '박지훈', phone: '01012342847', tier: '1차', amount: 40000, due: '2026-12-14', paid: true, code: 'K7P2X9QM', days: ['', '', ''] },
+    { guk: '3국', ddorae: '00또래', name: '박하늘', leader: '박지훈', phone: '01055125512', tier: '1차', amount: 40000, due: '2026-12-14', paid: false, code: 'M3QA8TZD', days: ['', '', ''] },
+    { guk: '1국', ddorae: '99또래', name: '이수아', leader: '조민재', phone: '01077207720', tier: '1차', amount: 40000, due: '2026-12-14', paid: true, code: 'B8LD4RYS', days: ['', '', ''] },
   ] };
 }
 function demoSave(db) { try { localStorage.setItem(DEMO_KEY, JSON.stringify(db)); } catch (e) {} }
 async function demoApi(action, d) {
   await new Promise(r => setTimeout(r, 300));
-  const db = demoLoad(), days = ['1/3', '1/4', '1/5', '1/6'];
+  const db = demoLoad(), days = ['1/4', '1/5', '1/6'];
   d = d || {};
   if (String(d.pin || '') !== '0000') return { status: 'denied' };
   const pub = r => ({ name: r.name, guk: r.guk, ddorae: r.ddorae, paid: r.paid, days: r.days.slice() });
@@ -142,7 +153,7 @@ function demoBanner(text) {
   if (!DEMO) return;
   const b = document.createElement('div');
   b.style.cssText = 'position:sticky;top:0;z-index:40;background:#141B24;color:#FFD58A;font:500 12px "Noto Sans KR",sans-serif;padding:8px 12px;text-align:center;line-height:1.5';
-  b.innerHTML = text + ' <button style="margin-left:6px;border:1px solid #FFD58A;background:transparent;color:#FFD58A;border-radius:8px;padding:2px 8px;font:inherit;cursor:pointer" onclick="[\'' + DEMO_KEY + '\',\'retreat-roster\',\'retreat-queue\'].forEach(k=>localStorage.removeItem(k));location.reload()">예시 초기화</button>';
+  b.innerHTML = text + ' <button style="margin-left:6px;border:1px solid #6B3A00;background:transparent;color:#6B3A00;border-radius:8px;padding:2px 8px;font:inherit;cursor:pointer" onclick="[\'' + DEMO_KEY + '\',\'retreat-roster\',\'retreat-queue\'].forEach(k=>localStorage.removeItem(k));location.reload()">예시 초기화</button>';
   document.body.insertBefore(b, document.body.firstChild);
 }
 
@@ -253,7 +264,7 @@ function loginView(msg) {
   const saved = ls(K.login) || {};
   app.innerHTML = `
     <div class="login">
-      <h1>출석 체크 · 스태프</h1>
+      <div class="hero"><img src="hero.jpg" alt="" onerror="this.remove()"><small>사랑의교회 청년부 2027 겨울사경회</small><h1>출석 체크 · 스태프</h1></div>
       <label>스태프 비밀번호<input id="pin" type="password" inputmode="numeric" value="${esc(saved.pin || '')}"></label>
       <label>접수대 번호<input id="desk" type="tel" inputmode="numeric" placeholder="예: 1" value="${esc(saved.desk || '')}"></label>
       <div class="msg" id="msg">${esc(msg || '')}</div>
@@ -344,7 +355,7 @@ async function startCam() {
       onScan, () => {});
   } catch (e) {
     const box = document.getElementById('readerBox');
-    if (box) box.innerHTML = '<div style="padding:24px;text-align:center;color:#C9D2DC;font-size:14px;line-height:1.6">카메라를 켜지 못했어요.<br>브라우저의 카메라 권한을 허용하고 새로고침해 주세요.<br>그동안은 이름으로 찾아 출석 처리할 수 있어요.</div>';
+    if (box) box.innerHTML = '<div style="padding:24px;text-align:center;color:#5E5650;font-size:14px;line-height:1.6">카메라를 켜지 못했어요.<br>브라우저의 카메라 권한을 허용하고 새로고침해 주세요.<br>그동안은 이름으로 찾아 출석 처리할 수 있어요.</div>';
   }
 }
 async function stopCam() { if (S.scanner) { try { await S.scanner.stop(); } catch (e) {} } S.scanner = null; }
@@ -448,7 +459,13 @@ function showResult(r) {
     html = `<div class="t">처리하지 못했어요</div><div class="m">${esc(r.message || '잠시 뒤 다시 찍어 주세요.')}</div><button>확인</button>`;
   }
   o.className = 'overlay ' + cls;
-  o.innerHTML = html;
+  const cut = html.lastIndexOf('<button>');
+  const IC = {
+    ok: '<div class="ic" style="background:#FFF3E8"><svg width="60" height="42" viewBox="0 0 48 34" aria-hidden="true"><defs><linearGradient id="sunS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EE7F3E"/><stop offset="1" stop-color="#F9DCA6"/></linearGradient></defs><path d="M6 29a18 18 0 0 1 36 0z" fill="url(#sunS)"/><path d="M1 31Q24 23 47 31" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round"/></svg></div>',
+    dup: '<div class="ic" style="background:#FFF1D6"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#8A4B00" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 6.5v7"/><path d="M12 17.5h.01"/></svg></div>',
+    bad: '<div class="ic" style="background:#FDE2DF"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M7 17L17 7"/></svg></div>'
+  };
+  o.innerHTML = cut > 0 ? '<div class="card">' + (IC[cls] || '') + html.slice(0, cut) + '</div>' + html.slice(cut) : html;
   const close = () => {
     if (!o.isConnected) return;
     o.remove(); S.busy = false;
@@ -466,8 +483,8 @@ function openSearch() {
   const sh = document.createElement('div');
   sh.className = 'sheet';
   sh.innerHTML = `
-    <header><button aria-label="닫기" id="x"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#141B24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <h2>이름으로 찾기</h2><span style="font-size:13px;font-weight:700;color:#4A5563;padding-right:12px">${S.day + 1}일차 ${esc(S.days[S.day])}</span></header>
+    <header><button aria-label="닫기" id="x"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1E1A18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2>이름으로 찾기</h2><span style="font-size:13px;font-weight:700;color:#5E5650;padding-right:12px">${S.day + 1}일차 ${esc(S.days[S.day])}</span></header>
     <input id="q" type="search" placeholder="이름 또는 휴대폰 뒷자리 4자리" autocomplete="off">
     <div class="list" id="res"></div>`;
   document.body.appendChild(sh);
@@ -477,10 +494,10 @@ function openSearch() {
     const v = q.value.trim().replace(/\s+/g, '');
     if (!v) { res.innerHTML = ''; return; }
     const hits = [...S.roster.values()].filter(r => /^\d{4}$/.test(v) ? r.l === v : r.n.replace(/\s+/g, '').indexOf(v) >= 0).slice(0, 40);
-    if (!hits.length) { res.innerHTML = '<div style="color:#4A5563;font-size:14px;line-height:1.6">명단에 없어요. 방금 등록한 사람이라면 잠시 뒤 다시 찾아 보고, 그래도 없으면 운영 데스크로 안내해 주세요.</div>'; return; }
+    if (!hits.length) { res.innerHTML = '<div style="color:#5E5650;font-size:14px;line-height:1.6">명단에 없어요. 방금 등록한 사람이라면 잠시 뒤 다시 찾아 보고, 그래도 없으면 운영 데스크로 안내해 주세요.</div>'; return; }
     res.innerHTML = hits.map(r => {
       const done = r.a[S.day];
-      const right = r.x ? '<span class="pill" style="color:#4A5563;background:#E6EAEE">환불</span>'
+      const right = r.x ? '<span class="pill" style="color:#5E5650;background:#F2EDEA">환불</span>'
         : !r.p ? `<button data-c="${esc(r.c)}" style="background:#8A4B00">회비 다시 확인</button>`
         : done ? `<span class="pill g">${esc(done.slice(0, 5))} 출석</span>`
         : `<button data-c="${esc(r.c)}">출석 처리</button>`;
