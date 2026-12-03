@@ -231,7 +231,7 @@ function home() {
     <div class="hero">
       <img src="${HERO_IMG}" alt="사경회 포스터 그림">
       <small>${esc(CFG.title)}</small>
-      <p class="theme"><em>${THEME.line}</p>
+      <p class="theme">${THEME.line}</p>
       <span class="ref">${THEME.ref}</span>
       <span class="date">${esc(CFG.dateText)}</span>
     </div>
@@ -488,7 +488,7 @@ async function makeCard(r) {
     return c.toDataURL('image/png');
   };
   try { return draw(true); }
-  catch (e) { return draw(false); } // 내 컴퓨터에서 파일을 바로 열면 그림을 못 넣어서, 그림 없이 만들기
+  catch (e) { return draw(false); }
 }
 
 async function showQR(r) {
@@ -510,8 +510,7 @@ async function showQR(r) {
   startAttWatch(r);
 }
 
-/* ── 출석 완료 화면 ──
-   QR 화면을 띄워 두면 몇 초마다 '오늘 찍혔는지' 확인해요. 입구에서 찍히면 자동으로 출석 완료 화면으로 바뀌어요. */
+/* ── 출석 완료 화면 ── */
 let attTimer = null, attUntil = 0, clockTimer = null;
 function attKey(code, d) { return 'retreat-att-' + code + '-' + d; }
 function attCached(code, d) { try { return JSON.parse(localStorage.getItem(attKey(code, d)) || 'null'); } catch (e) { return null; } }
