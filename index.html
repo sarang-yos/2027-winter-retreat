@@ -378,10 +378,10 @@ async function submitLookup() {
   setBusy(b, true, '내 QR 확인하기');
   try {
     const r = await api('lookup', d);
-    if (r.status === 'ok') return showQR(r);
+    if (r.status === 'ok') { r.last4 = String(d.last4).replace(/\D/g, ''); return showQR(r); }
     if (r.status === 'pending') return pending(r);
     if (r.status === 'refunded') return refunded(r);
-    if (r.status === 'notfound') return notfound();
+    if (r.status === 'notfound') { forgetSaved(d.name); return notfound(); }
     if (r.status === 'multiple') return lookup({ multiple: true, name: d.name, last4: d.last4 });
     showErr('e', r.message || '확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
   } catch (err) {
@@ -512,7 +512,8 @@ async function showQR(r) {
 
 /* ── 출석 완료 화면 ── */
 let attTimer = null, attUntil = 0, clockTimer = null;
-function attKey(code, d) { return 'retreat-att-' + code + '-' + d; }
+// 출석 기억은 '몇 번째 날'이 아니라 실제 날짜(1/4 등)로 저장해요. 테스트 때 다른 날짜로 찍은 기록이 사경회 날에 출석으로 보이지 않게요.
+function attKey(code, d) { const day = (CFG && CFG.days && CFG.days[d]) || d; return 'retreat-att-' + code + '-' + day; }
 function attCached(code, d) { try { return JSON.parse(localStorage.getItem(attKey(code, d)) || 'null'); } catch (e) { return null; } }
 function stopAttWatch() { clearTimeout(attTimer); attTimer = null; }
 
@@ -580,9 +581,41 @@ function attDone(r, info) {
   if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
 }
 
-function saveLocal(r) { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ code: r.code, name: r.name, guk: r.guk, ddorae: r.ddorae, days: r.days })); } catch (e) {} }
+function saveLocal(r) {
+  const old = loadSaved();
+  const last4 = r.last4 || (old && old.code === r.code ? old.last4 : '');
+  const checked = r.checked || (old && old.code === r.code ? old.checked : 0) || Date.now();
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ code: r.code, name: r.name, guk: r.guk, ddorae: r.ddorae, days: r.days, last4: last4, checked: checked })); } catch (e) {}
+}
+function forgetSaved(name) { try { const s = loadSaved(); if (s && (!name || String(s.name).replace(/\s+/g, '') === String(name).replace(/\s+/g, ''))) localStorage.removeItem(SAVE_KEY); } catch (e) {} }
 function loadSaved() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; } }
-function showSaved() { const s = loadSaved(); if (s) showQR(s); }
+function showSaved() {
+  const s = loadSaved();
+  if (!s) return go('home');
+  if (!s.last4) { forgetSaved(); return lookup({ name: s.name }); } // 예전에 저장된 QR은 한 번만 다시 조회해서 확인
+  showQR(s);
+  checkSaved(true);
+}
+/* 폰에 저장된 QR이 아직 유효한지 시트에 물어봐요.
+   시트에서 줄을 지웠거나 환불·회비 취소가 되면 폰에 남은 QR을 지우고 알맞은 화면으로 바꿔요.
+   사경회 당일(1/4~1/6)에는 서버가 붐비지 않게 건너뛰어요. 입구 스캔에서 어차피 다시 걸러져요. */
+async function checkSaved(onQR) {
+  const s = loadSaved();
+  if (!s || !s.last4 || (CFG && CFG.today >= 0)) return;
+  if (!onQR && s.checked && Date.now() - s.checked < 3600 * 1000) return;
+  let r;
+  try { r = await api('lookup', { name: s.name, last4: s.last4, guk: s.guk, ddorae: s.ddorae }); } catch (e) { return; } // 연결이 안 되면 그대로 둬요
+  if (r.status === 'ok' && r.code === s.code) { r.last4 = s.last4; r.checked = Date.now(); saveLocal(Object.assign({}, r, { checked: Date.now() })); return; }
+  if (!/^(notfound|refunded|pending|ok)$/.test(r.status)) return; // 알 수 없는 응답이면 건드리지 않아요
+  forgetSaved();
+  const here = onQR ? !!document.querySelector('.qrwrap') : !!document.querySelector('[onclick="showSaved()"]');
+  if (!here) return;
+  if (r.status === 'refunded') return refunded(r);
+  if (r.status === 'pending') return pending(r);
+  if (r.status === 'ok') { r.last4 = s.last4; return showQR(r); } // 다시 등록해 코드가 바뀐 경우 새 QR로
+  if (onQR) return notfound();
+  go('home');
+}
 
 /* ── 시작 ── */
 (async function init() {
@@ -591,6 +624,7 @@ function showSaved() { const s = loadSaved(); if (s) showQR(s); }
     CFG = await api('config');
     document.title = CFG.title;
     go(location.hash.slice(1) || 'home');
+    checkSaved(false);
   } catch (e) {
     app.innerHTML = '<div class="loading" style="padding:24px;text-align:center">연결하지 못했어요. 잠시 뒤 새로고침해 주세요.</div>';
   }
